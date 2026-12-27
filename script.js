@@ -1,5 +1,5 @@
 // ======================================
-// LEE - ESCRITÓRIO INDUSTRIAL
+// LEE - PROJETO INDUSTRIAL
 // MENU, TEMA E NAVEGAÇÃO
 // ======================================
 
@@ -49,18 +49,36 @@ document.addEventListener("DOMContentLoaded", () => {
   // IDENTIFICAR PÁGINA ATUAL NO MENU
   // ======================================
 
-  const paginaAtual = window.location.pathname.split("/").pop() || "index.html";
+  function normalizarCaminho(caminho) {
+    let resultado = caminho.toLowerCase();
+
+    if (resultado === "/" || resultado === "") {
+      return "index.html";
+    }
+
+    resultado = resultado.replace(/\/+$/, "");
+
+    const ultimaParte = resultado.split("/").pop();
+
+    return ultimaParte || "index.html";
+  }
+
+  const paginaAtual = normalizarCaminho(window.location.pathname);
 
   const linksMenu = document.querySelectorAll("#navigation a, .nav a");
 
   linksMenu.forEach((link) => {
-    const destino = link.getAttribute("href");
+    const destino = normalizarCaminho(
+      new URL(link.href, window.location.href).pathname,
+    );
 
-    if (destino === paginaAtual) {
-      link.classList.add("active");
+    const paginaSelecionada = destino === paginaAtual;
+
+    link.classList.toggle("active", paginaSelecionada);
+
+    if (paginaSelecionada) {
       link.setAttribute("aria-current", "page");
     } else {
-      link.classList.remove("active");
       link.removeAttribute("aria-current");
     }
   });
